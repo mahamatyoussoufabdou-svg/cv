@@ -115,29 +115,31 @@ const aimant={
  onPointerLeave:e=>{const s=e.currentTarget.style;s.setProperty('--mx','0px');s.setProperty('--my','0px')}};
 const Telecharger=({pdf,classe=''})=>pdf.possible?html`<button type="button" disabled=${pdf.occupe} onClick=${pdf.lancer} aria-label=${pdf.texte} className=${'btn bg-corail text-encre '+classe} ...${aimant}><${Icone} nom="download" t=${18}/><span className="sm:hidden">CV</span><span className="hidden sm:inline" aria-live="polite">${pdf.texte}</span></button>`:null;
 
-/* ---------- Formulaire de message (envoi par FormSubmit vers MAIL) ---------- */
+/* ---------- Formulaire de message ----------
+   FORMSPREE : identifiant du formulaire (la fin de https://formspree.io/f/xxxxxxxx).
+   Vide : le bouton ouvre un brouillon Gmail déjà rempli. */
+const FORMSPREE='';
 const OBJETS=['Offre d’emploi','Entretien','Mission','Autre'];
 function Formulaire({fen}){
  const [etat,setEtat]=useState('pret'),[note,setNote]=useState(''),[taille,setTaille]=useState(0);
  const fermer=()=>fen.current.close();
  const apres=()=>{document.documentElement.style.overflow='';if(etat==='envoye'){setEtat('pret');setTaille(0)}};
+ const gmail=c=>window.open('https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(MAIL)+'&su='+encodeURIComponent('CV en ligne : '+c.objet.value)+'&body='+encodeURIComponent([c.message.value,'',c.nom.value,c.organisation.value,c.email.value].join('\n')),'_blank','noopener');
+ const GARDE=' Votre texte est gardé : réessayez, ou envoyez-le avec Gmail.';
  const envoyer=async e=>{
   e.preventDefault();if(etat==='envoi')return;
   const c=e.currentTarget.elements,v=n=>c[n].value.trim();
   if(!v('nom')||!v('message')){setNote('Écrivez votre nom et votre message.');return}
-  if(v('_honey')){setEtat('envoye');return}
+  if(v('_gotcha')){setEtat('envoye');return}
+  if(!FORMSPREE){gmail(c);setNote('Un brouillon s’est ouvert dans Gmail : cliquez sur Envoyer pour terminer. Sinon, écrivez à '+MAIL+'.');return}
   setEtat('envoi');setNote('');
-  const stop=new AbortController(),minuteur=setTimeout(()=>stop.abort(),45000);
+  const stop=new AbortController(),minuteur=setTimeout(()=>stop.abort(),30000);
   try{
-   const r=await fetch('https://formsubmit.co/ajax/'+MAIL,{method:'POST',signal:stop.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({Nom:v('nom'),email:v('email'),Organisation:v('organisation')||'Non précisée',Objet:v('objet'),Message:v('message'),_subject:`CV en ligne : ${v('objet')}, de ${v('nom')}`,_template:'table'})});
-   const d=await r.json();
-   if(r.ok&&String(d.success)==='true'){setEtat('envoye');return}
-   setEtat('pret');setNote(/activat/i.test(d.message||'')?'Formulaire en attente d’activation. Écrivez directement à '+MAIL+'.':r.status===429?'Le service d’envoi est saturé pour le moment. Votre texte est gardé : choisissez une autre façon de l’envoyer.':'Le message n’est pas parti. Votre texte est gardé : choisissez une autre façon de l’envoyer.');
-  }catch(x){setEtat('pret');setNote((x.name==='AbortError'?'Le service d’envoi met trop de temps à répondre.':'Le service d’envoi est injoignable.')+' Votre texte est gardé : choisissez une autre façon de l’envoyer.')}
+   const r=await fetch('https://formspree.io/f/'+FORMSPREE,{method:'POST',signal:stop.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({nom:v('nom'),email:v('email'),organisation:v('organisation')||'Non précisée',objet:v('objet'),message:v('message'),_subject:`CV en ligne : ${v('objet')}, de ${v('nom')}`})});
+   if(r.ok){setEtat('envoye');return}
+   setEtat('pret');setNote((r.status===429?'Le service d’envoi est saturé pour le moment.':r.status===422?'Vérifiez votre adresse e-mail.':'Le message n’est pas parti.')+GARDE);
+  }catch(x){setEtat('pret');setNote((x.name==='AbortError'?'Le service d’envoi met trop de temps à répondre.':'Le service d’envoi est injoignable.')+GARDE)}
   finally{clearTimeout(minuteur)}};
- // Secours quand l'envoi automatique échoue : page FormSubmit ou brouillon Gmail
- const parPage=e=>{const f=e.currentTarget.form;if(!f.reportValidity())return;f.action='https://formsubmit.co/'+MAIL;f.method='post';f.target='_blank';HTMLFormElement.prototype.submit.call(f)};
- const parGmail=e=>{const c=e.currentTarget.form.elements,corps=c.message.value+'\n\n'+c.nom.value+'\n'+c.organisation.value+'\n'+c.email.value;window.open('https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(MAIL)+'&su='+encodeURIComponent('CV en ligne : '+c.objet.value)+'&body='+encodeURIComponent(corps),'_blank','noopener')};
  return html`<dialog ref=${fen} className="fen" aria-labelledby="fen-titre" onClose=${apres} onClick=${e=>{if(e.target===e.currentTarget)fermer()}}>
   <div className="p-6 sm:p-10">
    <div className="flex items-start justify-between gap-4"><h2 id="fen-titre" className="font-serif italic text-[clamp(2.3rem,7vw,3.4rem)] leading-none tracking-tight">${etat==='envoye'?'Message envoyé':'Écrivez-moi'}</h2>
@@ -149,10 +151,10 @@ function Formulaire({fen}){
     <label className="font-semibold sm:col-span-2">Organisation (facultatif)<input id="m-org" className="champ" name="organisation" autoComplete="organization" maxLength="150"/></label>
     <fieldset className="sm:col-span-2"><legend className="font-semibold mb-2">Objet</legend><div className="flex flex-wrap gap-2">${OBJETS.map((o,i)=>html`<label key=${o} className="choix relative"><input type="radio" name="objet" value=${o} defaultChecked=${i===0}/><span>${o}</span></label>`)}</div></fieldset>
     <label className="font-semibold sm:col-span-2"><span className="flex justify-between gap-4">Message<span className="font-mono text-sm font-normal text-encre/70">${taille} / 2000</span></span><textarea id="m-texte" className="champ" name="message" required maxLength="2000" onInput=${e=>setTaille(e.currentTarget.value.length)}></textarea></label>
-    <input name="_honey" tabIndex="-1" autoComplete="off" aria-hidden="true" style=${{position:'absolute',left:'-9999px'}}/>
+    <input name="_gotcha" tabIndex="-1" autoComplete="off" aria-hidden="true" style=${{position:'absolute',left:'-9999px'}}/>
     <p role="alert" className="sm:col-span-2 font-semibold text-brique empty:hidden [overflow-wrap:anywhere]">${note}</p>
-    <button type="submit" disabled=${etat==='envoi'} className="btn bg-corail text-encre text-lg !min-h-[58px] sm:col-span-2 disabled:opacity-60">${etat==='envoi'?'Envoi en cours…':note?'Réessayer':'Envoyer'}</button>
-    ${note&&etat==='pret'&&html`<div className="sm:col-span-2 grid sm:grid-cols-2 gap-3"><button type="button" onClick=${parGmail} className="btn border-2 border-encre">Envoyer avec Gmail</button><button type="button" onClick=${parPage} className="btn border-2 border-encre">Envoyer par une autre page</button></div>`}
+    <button type="submit" disabled=${etat==='envoi'} className="btn bg-corail text-encre text-lg !min-h-[58px] sm:col-span-2 disabled:opacity-60">${etat==='envoi'?'Envoi en cours…':!FORMSPREE?'Envoyer avec Gmail':note?'Réessayer':'Envoyer'}</button>
+    ${FORMSPREE&&note&&etat==='pret'&&html`<button type="button" onClick=${e=>gmail(e.currentTarget.form.elements)} className="btn border-2 border-encre sm:col-span-2">Envoyer avec Gmail</button>`}
    </form>`}
   </div></dialog>`;
 }
