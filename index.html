@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio Mahamat Abdou</title>
+<meta name="claude:search" content="CV en ligne animé d'un comptable et financier tchadien, en français. On fait défiler une présentation, une timeline d'expériences, des compétences, des diplômes et des contacts, et on peut enregistrer le CV en PDF. Style minimal : blanc neige, encre noire, accent corail, arches au trait. Autres noms : portfolio, curriculum vitae.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light}
+html{scroll-behavior:smooth}
+section{scroll-margin-top:0}
+body{margin:0;background:#FAFAFA;color:#2D2D2D;font-family:"Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+/* Bruit global */
+.noise{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-events:none;opacity:.05}
+/* Boutons magnétiques, liens et cartes */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:48px;padding:0 1.6rem;border-radius:2rem;font-weight:700;cursor:pointer;text-decoration:none;transform:translate(var(--mx,0),var(--my,0));transition:transform .35s cubic-bezier(.25,.46,.45,.94),background-color .3s}
+.btn:hover{transform:translate(var(--mx,0),var(--my,0)) scale(1.03)}
+.lift{display:inline-block;transition:transform .25s;background:linear-gradient(currentColor,currentColor) 0 100%/0 2px no-repeat;transition:transform .25s,background-size .35s}
+.lift:hover{transform:translateY(-1px);background-size:100% 2px}
+.card{transition:scale .4s cubic-bezier(.25,.46,.45,.94),box-shadow .4s;box-shadow:0 10px 34px -18px #1c1c1e40}
+.card:hover{scale:1.01;box-shadow:0 26px 60px -24px #1c1c1e66}
+:focus-visible{outline:3px solid #E8634A;outline-offset:3px;border-radius:.5rem}
+.contact :focus-visible{outline-color:#1C1C1E}
+.live{animation:live 2s ease-in-out infinite}
+@keyframes live{50%{opacity:.35}}
+/* Premier affichage, avant React */
+.boot{min-height:100vh;background:#1C1C1E;color:#FAFAFA;display:grid;place-content:center;text-align:center;padding:24px}
+.boot h1{font-size:clamp(38px,8vw,104px);line-height:1;letter-spacing:-.05em;margin:0}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+</style>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+if(window.tailwind)tailwind.config={theme:{extend:{colors:{encre:'#1C1C1E',corail:'#E8634A',brique:'#B83F28',neige:'#FAFAFA',graphite:'#2D2D2D'},fontFamily:{sans:['"Plus Jakarta Sans"','system-ui','sans-serif'],serif:['"Cormorant Garamond"','Georgia','serif'],mono:['"IBM Plex Mono"','Consolas','monospace']}}}};
+</script>
+</head>
+<body>
+<div id="root"><div class="boot"><h1>Mahamat Youssouf Abdou</h1><p>Comptable et financier, N’Djamena<br>+235 66 26 64 77<br>mahamatyoussoufabdou@gmail.com</p></div></div>
+<svg class="noise" aria-hidden="true"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script type="module">
+import {createElement,useEffect,useRef,useState} from 'https://cdn.jsdelivr.net/npm/react@19.1.0/+esm';
+import {createRoot} from 'https://cdn.jsdelivr.net/npm/react-dom@19.1.0/client/+esm';
+import htm from 'https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.module.js';
+const html=htm.bind(createElement);
+
+/* ---------- Contenu : tout se modifie ici ---------- */
+const NOM='Mahamat Youssouf Abdou',MAIL='mahamatyoussoufabdou@gmail.com';
+const STATS=['9 ans d’expérience','7 postes','N’Djamena'];
+const LIENS=[['apropos','À propos'],['experience','Expérience'],['competences','Compétences'],['formation','Formation'],['contact','Contact']];
+const POSTES=[
+ {date:'Depuis août 2024',titre:'Comptable',lieu:'Comité international de la Croix-Rouge (CICR), N’Djamena',texte:'Exécution des paiements, analyse des dossiers et saisie des écritures comptables. Rapprochement bancaire à chaque fin de mois.'},
+ {date:'Octobre 2022 – mars 2023',titre:'Finance Officer',lieu:'International Rescue Committee (IRC), région du Lac',texte:'Gestion de la trésorerie et de la caisse du bureau terrain, contrôle des paiements selon les procédures d’IRC et des bailleurs, suivi des avances et rapport hebdomadaire.'},
+ {date:'Avril 2018 – octobre 2022',titre:'Gestionnaire',lieu:'Société SULTANI',texte:'Gestion de l’entreprise pendant quatre ans et demi, avec la responsabilité de l’administration et de la finance.'}];
+const SAVOIRS=[['Trésorerie et caisse',['CICR','IRC']],['Rapprochement bancaire',['CICR']],['Paiements',['CICR','IRC']],['Saisie comptable',['CICR']],['Analyse des dossiers',['CICR','IRC']]];
+const DIPLOMES=[['2012','Licence professionnelle, comptabilité et finance','Chambre de commerce (CCIAMA), N’Djamena'],['2011','BTS, comptabilité et finance','Chambre de commerce (CCIAMA), N’Djamena'],['2008','Baccalauréat technique, série G2','Lycée technique commercial de N’Djamena']];
+
+/* ---------- PDF à jour, créé au clic ---------- */
+const charge=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.append(s)});
+async function creerPdf(){
+ if(!window.jspdf)await charge('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+ if(!window.PHOTO)await charge('photo.js').catch(()=>{});
+ const d=new jspdf.jsPDF({unit:'mm',format:'a4'}),G=18,L=174;let y=22;
+ if(window.PHOTO){d.saveGraphicsState();d.circle(178,23,14,null);d.clip();d.discardPath();d.addImage(window.PHOTO,'JPEG',164,9,28,28);d.restoreGraphicsState();d.setDrawColor(232,99,74);d.setLineWidth(.6);d.circle(178,23,14,'S')}
+ const net=s=>s.replace(/’/g,"'").replace(/–/g,'-');
+ const mots=(s,{t=10.5,gras=false,x=G,l=L,c=[45,45,45],apres=1}={})=>{d.setFont('helvetica',gras?'bold':'normal');d.setFontSize(t);d.setTextColor(...c);for(const r of d.splitTextToSize(net(s),l)){if(y>280){d.addPage();y=20}d.text(r,x,y);y+=t*.45}y+=apres};
+ const titre=s=>{if(y>262){d.addPage();y=20}y+=4;mots(s,{t:13,gras:true,c:[28,28,30],apres:0});d.setDrawColor(232,99,74);d.setLineWidth(.6);d.line(G,y-2.5,G+L,y-2.5);y+=3.5};
+ const poste=(date,t,lieu,taches=[])=>{if(y>268){d.addPage();y=20}mots(t,{gras:true,t:11,apres:0});mots(date+'  |  '+lieu,{t:10,c:[184,63,40],apres:.5});taches.forEach(x=>mots('- '+x,{x:G+3,l:L-3,t:10,apres:0}));y+=2.5};
+ mots(NOM,{t:22,gras:true,c:[28,28,30],apres:0});mots('Comptable et financier',{t:13,c:[184,63,40],apres:1});
+ mots('+235 66 26 64 77  |  +235 99 89 26 27  |  '+MAIL+"  |  N'Djamena, Tchad",{t:9.5});
+ titre('Profil');mots("Comptable formé à la Chambre de commerce, d'industrie, d'agriculture, des mines et de l'artisanat (CCIAMA) à N'Djamena, au service de l'action humanitaire : CICR à N'Djamena et Abéché, IRC dans la région du Lac.");
+ titre('Expérience');
+ poste('Depuis août 2024','Comptable','CICR, N’Djamena',['Exécution des paiements et analyse des dossiers','Saisie des écritures comptables','Rapprochement bancaire à chaque fin de mois']);
+ poste('Novembre 2023 – août 2024','Assistant administratif et caissier','CICR, Abéché');
+ poste('17 octobre 2022 – 16 mars 2023','Finance Officer','International Rescue Committee (IRC), région du Lac',['Gestion des flux de trésorerie, cash count et cash book','Examen des documents de paiement selon les procédures d’IRC et des bailleurs','Vérification des codes par rapport au budget approuvé','Paiement des fournisseurs et suivi des avances programme','Rapport hebdomadaire et archivage dans Box']);
+ poste('20 avril 2018 – 16 octobre 2022','Gestionnaire','Société SULTANI',['Gestion de l’entreprise : administration et finance']);
+ poste('15 août 2017 – 15 février 2018','Chargé de protection','ONG APSELPA, Bol',['Projet de protection de l’enfant dans la région du lac Tchad']);
+ poste('26 octobre – 10 décembre 2015','Agent d’enrôlement','Commission électorale nationale indépendante (CENI)');
+ poste('3 octobre 2014 – 25 octobre 2015','Conseiller client','Tigo, télécommunications');
+ poste('4 – 20 octobre 2010','Stage pratique','CLEMESSY, Dijon, France',['Notes de frais et classification des pièces comptables']);
+ titre('Diplômes');['2012 : Licence professionnelle, comptabilité et finance','2011 : BTS, comptabilité et finance','2008 : Baccalauréat de l’enseignement technique, série G2','2005 : Brevet d’études du premier cycle (BEPCT)','2001 : Certificat d’études primaires (CEPET)'].forEach(x=>mots(x,{apres:.3}));
+ titre('Compétences et outils');mots('Trésorerie et caisse, rapprochement bancaire, paiements, saisie comptable, analyse des dossiers.',{apres:.3});mots('Excel, Word, Outlook, Intégra, Box, Windows.');
+ titre('Langues');mots('Français : lu, parlé, écrit. Arabe : lu, parlé. Anglais : moyen.');
+ titre('Références');mots('Coordonnées transmises sur demande.');
+ return d.output('blob');
+}
+
+/* ---------- Icônes Lucide ---------- */
+const TRACES={
+ download:['M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4','M7 10l5 5 5-5','M12 15V3'],
+ mail:['M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z','m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7'],
+ phone:['M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z'],
+ menu:['M4 6h16','M4 12h16','M4 18h16'],x:['M18 6 6 18','m6 6 12 12']};
+const Icone=({nom,t=20})=>html`<svg width=${t} height=${t} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style=${{flex:'none'}}>${TRACES[nom].map(d=>html`<path key=${d} d=${d}/>`)}</svg>`;
+
+/* ---------- Bouton magnétique ---------- */
+const aimant={
+ onPointerMove:e=>{if(e.pointerType!=='mouse')return;const r=e.currentTarget.getBoundingClientRect(),s=e.currentTarget.style;s.setProperty('--mx',(e.clientX-r.left-r.width/2)*.14+'px');s.setProperty('--my',(e.clientY-r.top-r.height/2)*.22+'px')},
+ onPointerLeave:e=>{const s=e.currentTarget.style;s.setProperty('--mx','0px');s.setProperty('--my','0px')}};
+const Telecharger=({pdf,classe=''})=>pdf.possible?html`<button type="button" disabled=${pdf.occupe} onClick=${pdf.lancer} className=${'btn bg-corail text-encre '+classe} ...${aimant}><${Icone} nom="download" t=${18}/><span aria-live="polite">${pdf.texte}</span></button>`:null;
+
+function Navbar({pdf}){
+ const [colle,setColle]=useState(false),[ouvert,setOuvert]=useState(false);
+ useEffect(()=>{const o=new IntersectionObserver(([e])=>setColle(!e.isIntersecting),{rootMargin:'-90px 0px 0px'});o.observe(document.getElementById('accueil'));return()=>o.disconnect()},[]);
+ const liens=c=>LIENS.map(([id,t])=>html`<a key=${id} href=${'#'+id} onClick=${()=>setOuvert(false)} className=${c}>${t}</a>`);
+ return html`<nav aria-label="Sections" className=${'fixed z-50 top-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] lg:w-auto rounded-[2rem] border transition-colors duration-500 '+(colle||ouvert?'bg-neige/80 backdrop-blur-xl text-encre border-encre/10':'bg-transparent text-neige border-transparent')}>
+  <div className="flex items-center justify-between gap-7 pl-6 pr-2 py-2 min-h-[60px]">
+   <a href="#accueil" className="font-extrabold tracking-tight whitespace-nowrap">M. Y. Abdou</a>
+   <div className="hidden lg:flex gap-6 text-[15px] font-medium whitespace-nowrap">${liens('lift py-2')}</div>
+   <div className="flex items-center gap-1"><${Telecharger} pdf=${pdf} classe="hidden sm:inline-flex !min-h-[44px] text-[15px] whitespace-nowrap"/>
+   <button type="button" aria-label=${ouvert?'Fermer le menu':'Ouvrir le menu'} aria-expanded=${ouvert} onClick=${()=>setOuvert(!ouvert)} className="lg:hidden w-11 h-11 grid place-items-center"><${Icone} nom=${ouvert?'x':'menu'}/></button></div>
+  </div>
+  ${ouvert&&html`<div className="lg:hidden px-6 pb-5 flex flex-col text-lg font-medium">${liens('py-3 border-t border-encre/10')}</div>`}
+ </nav>`;
+}
+
+/* Arches au trait, en écho à l'architecture sahélienne */
+const Arches=()=>html`<svg className="absolute inset-0 w-full h-full" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" fill="none" aria-hidden="true">
+ <path d="M1010 900V470a250 250 0 0 1 500 0v430z" fill="#26262a"/><path d="M1130 900V520a130 130 0 0 1 260 0v380z" fill="#E8634A"/><path d="M1260 390a130 130 0 0 1 130 130v380h-130z" fill="#1C1C1E" fillOpacity=".16"/>
+ ${[0,1,2,3,4,5].map(i=>{const r=300+i*62;return html`<path key=${i} className="arche" pathLength="1" d=${`M${1260-r} 900V${470-i*6}a${r} ${r} 0 0 1 ${2*r} 0V900`} stroke="#FAFAFA" strokeOpacity=${.3-i*.045} strokeWidth="1.5"/>`})}
+</svg>`;
+
+const Hero=({pdf})=>html`<section id="accueil" className="relative bg-encre text-neige overflow-hidden flex items-center min-h-[max(100dvh,680px)] px-6 md:px-[7vw] pt-28 pb-16">
+ <${Arches}/><div className="absolute inset-0 bg-gradient-to-r from-encre via-encre/85 to-encre/20 lg:to-transparent"></div>
+ <div className="relative w-full max-w-[1240px] mx-auto">
+  <img src="photo.jpg" width="160" height="160" alt="Portrait de Mahamat Youssouf Abdou" className="h w-[136px] h-[136px] md:w-[160px] md:h-[160px] rounded-full border-2 border-corail bg-[#4a4a4e] object-cover"/>
+  <h1 className="h mt-8 font-extrabold tracking-[-.05em] leading-[.95] text-[clamp(2.7rem,8vw,6.8rem)]">Mahamat<br/>Youssouf Abdou</h1>
+  <p className="h mt-4 font-serif italic text-[clamp(1.9rem,4vw,3.4rem)] leading-tight">Comptable et financier</p>
+  <p className="h mt-6 font-mono text-[15px] text-neige/85 flex flex-wrap gap-x-4 gap-y-1">${STATS.map((s,i)=>html`<span key=${s}>${i>0&&html`<span className="text-corail mr-4" aria-hidden="true">|</span>`}${s}</span>`)}</p>
+  <div className="h mt-9 flex flex-wrap gap-3"><${Telecharger} pdf=${pdf}/><a href="#contact" className="btn border-2 border-neige/60 text-neige" ...${aimant}>Me contacter</a></div>
+ </div></section>`;
+
+const Titre=({children,c=''})=>html`<h2 className=${'font-serif italic leading-none tracking-tight text-[clamp(3rem,7vw,5.6rem)] '+c}>${children}</h2>`;
+
+const APropos=()=>html`<section id="apropos" className="px-6 md:px-[7vw] py-24 md:py-36"><div className="max-w-[1240px] mx-auto grid md:grid-cols-[1fr_2px_1.35fr] gap-8 md:gap-16 items-center">
+ <${Titre} c="monte">À propos<//><div className="trait bg-corail h-[2px] w-20 md:w-[2px] md:h-full md:min-h-[230px]"></div>
+ <p className="monte text-[clamp(1.15rem,1.6vw,1.3rem)] leading-[1.75]">Comptable formé à la Chambre de commerce, d’industrie, d’agriculture, des mines et de l’artisanat (CCIAMA) à N’Djamena, je mets mon métier au service de l’action humanitaire : au CICR, à N’Djamena et à Abéché, et auparavant à l’IRC, dans la région du Lac.</p>
+</div></section>`;
+
+const Experience=()=>html`<section id="experience" className="px-6 md:px-[7vw] pb-24 md:pb-36"><div className="max-w-[1240px] mx-auto"><${Titre} c="monte md:text-center">Expérience<//>
+ <div className="timeline relative mt-14 md:mt-20"><div className="ligne absolute top-0 bottom-0 left-[7px] md:left-1/2 w-px bg-corail origin-top"></div>
+ ${POSTES.map((p,i)=>html`<div key=${p.titre} className=${'etape relative pl-10 md:pl-0 md:w-1/2 mb-10 last:mb-0 md:-mt-6 md:first-of-type:mt-0 '+(i%2?'md:ml-auto md:pl-14':'md:pr-14')}>
+  <span className=${'point absolute top-10 w-[15px] h-[15px] rounded-full bg-corail left-0 '+(i%2?'md:-left-[7px]':'md:left-auto md:-right-[8px]')}></span>
+  <div className="glisse" data-cote=${i%2?1:-1}><article className="card bg-white rounded-[2rem] p-7 md:p-9"><p className="font-mono text-[15px] text-brique">${p.date}</p><h3 className="mt-3 text-[clamp(1.5rem,2.4vw,2rem)] font-bold tracking-tight leading-tight">${p.titre}</h3><p className="mt-1 text-encre/70">${p.lieu}</p><p className="mt-4 leading-relaxed">${p.texte}</p></article></div>
+ </div>`)}</div></div></section>`;
+
+const Competences=()=>html`<section id="competences" className="px-4 md:px-[3vw] pb-24 md:pb-32"><div className="max-w-[1400px] mx-auto bg-white rounded-[3rem] px-6 md:px-[5vw] py-16 md:py-24">
+ <div className="flex flex-wrap items-end justify-between gap-6"><${Titre} c="monte">Compétences<//><p className="monte max-w-[25em] text-encre/75">Plus la pastille est grande, plus j’ai exercé cette compétence dans des organisations différentes.</p></div>
+ <ul className="nuage mt-12 flex flex-wrap items-center gap-4 md:gap-5">${SAVOIRS.map(([t,ou])=>{const fort=ou.length>1;return html`<li key=${t} className=${'pastille rounded-[3rem] '+(fort?'bg-corail text-encre px-8 py-6 md:px-12 md:py-9':'border-2 border-corail px-6 py-4 md:px-8 md:py-6')}><span className=${'block font-bold tracking-tight leading-tight '+(fort?'text-[clamp(1.5rem,3.4vw,2.7rem)]':'text-[clamp(1.15rem,2vw,1.55rem)]')}>${t}</span><span className="block mt-1 font-mono text-sm">${ou.join(' et ')}</span></li>`})}</ul>
+</div></section>`;
+
+const Formation=()=>html`<section id="formation" className="bg-encre text-neige px-6 md:px-[7vw] py-24 md:py-36"><div className="max-w-[1240px] mx-auto grid lg:grid-cols-[1fr_1.6fr] gap-12"><${Titre} c="monte">Formation<//>
+ <div className="diplomes grid gap-4">${DIPLOMES.map(([a,t,e])=>html`<article key=${a} className="diplome rounded-[2rem] bg-[#29292c] p-7 md:p-8 grid sm:grid-cols-[6rem_1fr] gap-x-6 gap-y-2"><p className="font-mono text-corail text-xl">${a}</p><div><h3 className="text-xl md:text-2xl font-bold tracking-tight">${t}</h3><p className="mt-1 text-neige/75">${e}</p></div></article>`)}</div></div></section>`;
+
+const Contact=({pdf})=>html`<section id="contact" className="contact bg-corail text-encre px-6 md:px-[7vw] pt-24 md:pt-36 pb-40 md:pb-52"><div className="max-w-[1240px] mx-auto"><${Titre} c="monte">Travaillons ensemble<//>
+ <ul className="contacts mt-12 grid gap-5 text-[clamp(1.05rem,2.4vw,1.7rem)] font-bold tracking-tight">${[['mail','mailto:'+MAIL,MAIL],['phone','tel:+23566266477','+235 66 26 64 77'],['phone','tel:+23599892627','+235 99 89 26 27']].map(([i,u,t])=>html`<li key=${t} className="flex items-center gap-4"><span className="w-12 h-12 rounded-full bg-encre text-neige grid place-items-center flex-none"><${Icone} nom=${i}/></span><a href=${u} className="lift min-w-0 [overflow-wrap:anywhere]">${t}</a></li>`)}</ul>
+ <div className="mt-12 flex flex-wrap gap-3"><a href=${'mailto:'+MAIL} className="btn bg-encre text-neige text-lg !min-h-[60px] !px-9" ...${aimant}>Envoyer un message</a><${Telecharger} pdf=${pdf} classe="!bg-transparent border-2 border-encre !min-h-[60px]"/></div>
+</div></section>`;
+
+const Pied=()=>html`<footer className="relative -mt-20 bg-[#121214] text-neige rounded-t-[4rem] px-8 md:px-[7vw] py-14"><div className="max-w-[1240px] mx-auto flex flex-wrap items-center justify-between gap-6"><div><p className="font-bold text-lg">${NOM}</p><p className="text-neige/70 mt-1">N’Djamena, ${new Date().getFullYear()}</p></div><p className="font-mono text-sm flex items-center gap-3"><span className="live w-2.5 h-2.5 rounded-full bg-green-400"></span>En ligne</p></div></footer>`;
+
+function App(){
+ const racine=useRef(null),enreg=useRef(null);
+ const [possible,setPossible]=useState(!window.claude),[occupe,setOccupe]=useState(false),[texte,setTexte]=useState('Télécharger CV');
+ useEffect(()=>{if(window.claude?.use)window.claude.use('downloads').then(d=>{enreg.current=d;setPossible(!!d)}).catch(()=>{})},[]);
+ const lancer=async()=>{
+  setOccupe(true);setTexte('Préparation…');let fin='Télécharger CV';
+  try{const b=await creerPdf(),nom='CV-Mahamat-Youssouf-Abdou.pdf';
+   if(enreg.current)await enreg.current.save({filename:nom,data:b});
+   else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nom;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}
+  }catch(e){fin='Réessayer'}
+  setOccupe(false);setTexte(fin)};
+ const pdf={possible,occupe,texte,lancer};
+ useEffect(()=>{
+  const g=window.gsap,S=window.ScrollTrigger;
+  if(!g||!S||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  g.registerPlugin(S);let ctx,mort=false;
+  const ouverture=g.context(()=>{
+   g.from('.h',{y:44,autoAlpha:0,duration:1.1,stagger:.12,ease:'power3.out'});
+   g.fromTo('.arche',{strokeDasharray:1,strokeDashoffset:1},{strokeDashoffset:0,duration:2.4,stagger:.12,ease:'power2.inOut'});
+  },racine.current);
+  // Attendre que Tailwind et les polices aient fixé la mise en page
+  const pret=Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1200))]).then(()=>new Promise(r=>setTimeout(r,120)));
+  pret.then(()=>{if(mort)return;ctx=g.context(()=>{
+   const vue=(t,start='top 82%')=>({trigger:t,start,once:true});
+   g.utils.toArray('.monte').forEach(e=>g.from(e,{y:46,autoAlpha:0,duration:1,ease:'power3.out',scrollTrigger:vue(e,'top 88%')}));
+   g.from('.trait',{scale:0,transformOrigin:'0 0',duration:1.2,ease:'power2.inOut',scrollTrigger:vue('.trait')});
+   g.from('.ligne',{scaleY:0,ease:'none',scrollTrigger:{trigger:'.timeline',start:'top 70%',end:'bottom 65%',scrub:.6}});
+   g.utils.toArray('.etape').forEach(e=>{const c=e.querySelector('.glisse');
+    g.from(c,{x:innerWidth<768?40:70*c.dataset.cote,autoAlpha:0,duration:1.1,ease:'power3.out',scrollTrigger:vue(e)});
+    g.fromTo(e.querySelector('.point'),{scale:0},{keyframes:[{scale:1.9,duration:.45},{scale:1,duration:.5}],ease:'power3.out',scrollTrigger:vue(e)})});
+   g.from('.pastille',{scale:.4,autoAlpha:0,duration:1.2,stagger:.15,ease:'elastic.out(1,.65)',scrollTrigger:vue('.nuage')});
+   g.from('.diplome',{y:50,autoAlpha:0,duration:1,stagger:.15,ease:'power3.out',scrollTrigger:vue('.diplomes')});
+   g.from('.contacts li',{y:30,autoAlpha:0,duration:.8,stagger:.15,ease:'power3.out',scrollTrigger:vue('.contacts','top 90%')});
+  },racine.current);S.refresh()});
+  return()=>{mort=true;ouverture.revert();ctx?.revert()};
+ },[]);
+ return html`<div ref=${racine} className="overflow-x-clip"><${Navbar} pdf=${pdf}/><main><${Hero} pdf=${pdf}/><${APropos}/><${Experience}/><${Competences}/><${Formation}/><${Contact} pdf=${pdf}/></main><${Pied}/></div>`;
+}
+createRoot(document.getElementById('root')).render(html`<${App}/>`);
+</script>
+</body>
+</html>
