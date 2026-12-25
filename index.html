@@ -21,7 +21,6 @@ body{margin:0;background:#FAFAFA;color:#2D2D2D;font-family:"Plus Jakarta Sans",s
 .card{transition:scale .4s cubic-bezier(.25,.46,.45,.94),box-shadow .4s;box-shadow:0 10px 34px -18px #1c1c1e40}
 .card:hover{scale:1.01;box-shadow:0 26px 60px -24px #1c1c1e66}
 :focus-visible{outline:3px solid #E8634A;outline-offset:3px;border-radius:.5rem}
-.contact :focus-visible{outline-color:#1C1C1E}
 /* Fenêtre de message : feuille en bas sur téléphone, centrée sur ordinateur */
 .fen{border:0;padding:0;margin:auto auto 0;width:100%;max-width:100%;max-height:94dvh;overflow-y:auto;overscroll-behavior:contain;background:#FAFAFA;color:#1C1C1E;border-radius:2rem 2rem 0 0}
 .fen::backdrop{background:#1c1c1eb8;backdrop-filter:blur(8px)}
@@ -35,6 +34,7 @@ textarea.champ{min-height:140px;resize:vertical;line-height:1.5}
 .choix span{display:inline-flex;align-items:center;min-height:44px;padding:0 1.1rem;border:1.5px solid #1c1c1e40;border-radius:2rem;font-weight:600;font-size:15px;cursor:pointer;transition:background-color .25s,border-color .25s}
 .choix input:checked+span{background:#1C1C1E;border-color:#1C1C1E;color:#FAFAFA}
 .choix input:focus-visible+span{outline:3px solid #E8634A;outline-offset:2px}
+@media(max-width:639px){.objets .choix{flex:1 1 auto}.choix span{width:100%;justify-content:center;padding:0 .35rem;font-size:clamp(11px,3.4vw,15px);white-space:nowrap}}
 @media(min-width:720px){.fen{margin:auto;width:680px;border-radius:2.5rem}}
 .live{animation:live 2s ease-in-out infinite}
 @keyframes live{50%{opacity:.35}}
@@ -149,7 +149,7 @@ function Formulaire({fen}){
     <label className="font-semibold">Nom complet<input id="m-nom" className="champ" name="nom" autoComplete="name" required maxLength="100"/></label>
     <label className="font-semibold">Votre e-mail<input id="m-email" className="champ" name="email" type="email" autoComplete="email" required maxLength="150"/></label>
     <label className="font-semibold sm:col-span-2">Organisation (facultatif)<input id="m-org" className="champ" name="organisation" autoComplete="organization" maxLength="150"/></label>
-    <fieldset className="sm:col-span-2"><legend className="font-semibold mb-2">Objet</legend><div className="flex flex-wrap gap-2">${OBJETS.map((o,i)=>html`<label key=${o} className="choix relative"><input type="radio" name="objet" value=${o} defaultChecked=${i===0}/><span>${o}</span></label>`)}</div></fieldset>
+    <fieldset className="sm:col-span-2 min-w-0"><legend className="font-semibold mb-2">Objet</legend><div className="objets flex gap-1.5 sm:gap-2">${OBJETS.map((o,i)=>html`<label key=${o} className="choix relative"><input type="radio" name="objet" value=${o} defaultChecked=${i===0}/><span>${o}</span></label>`)}</div></fieldset>
     <label className="font-semibold sm:col-span-2"><span className="flex justify-between gap-4">Message<span className="font-mono text-sm font-normal text-encre/70">${taille} / 2000</span></span><textarea id="m-texte" className="champ" name="message" required maxLength="2000" onInput=${e=>setTaille(e.currentTarget.value.length)}></textarea></label>
     <input name="_gotcha" tabIndex="-1" autoComplete="off" aria-hidden="true" style=${{position:'absolute',left:'-9999px'}}/>
     <p role="alert" className="sm:col-span-2 font-semibold text-brique empty:hidden [overflow-wrap:anywhere]">${note}</p>
@@ -212,9 +212,9 @@ const Competences=()=>html`<section id="competences" className="px-4 md:px-[3vw]
 const Formation=()=>html`<section id="formation" className="bg-encre text-neige px-6 md:px-[7vw] py-24 md:py-36"><div className="max-w-[1240px] mx-auto grid lg:grid-cols-[1fr_1.6fr] gap-12"><${Titre} c="monte">Formation<//>
  <div className="diplomes grid gap-4">${DIPLOMES.map(([a,t,e])=>html`<article key=${a} className="diplome rounded-[2rem] bg-[#29292c] p-7 md:p-8 grid sm:grid-cols-[6rem_1fr] gap-x-6 gap-y-2"><p className="font-mono text-corail text-xl">${a}</p><div><h3 className="text-xl md:text-2xl font-bold tracking-tight">${t}</h3><p className="mt-1 text-neige/75">${e}</p></div></article>`)}</div></div></section>`;
 
-const Contact=({ouvrir})=>html`<section id="contact" className="contact bg-corail text-encre px-6 md:px-[7vw] pt-24 md:pt-36 pb-40 md:pb-52"><div className="max-w-[1240px] mx-auto"><${Titre} c="monte">Travaillons ensemble<//>
- <ul className="contacts mt-12 grid gap-5 text-[clamp(1.05rem,2.4vw,1.7rem)] font-bold tracking-tight">${[['mail','mailto:'+MAIL,MAIL],['phone','tel:+23566266477','+235 66 26 64 77'],['phone','tel:+23599892627','+235 99 89 26 27']].map(([i,u,t])=>html`<li key=${t} className="flex items-center gap-4"><span className="w-12 h-12 rounded-full bg-encre text-neige grid place-items-center flex-none"><${Icone} nom=${i}/></span><a href=${u} className="lift min-w-0 [overflow-wrap:anywhere]">${t}</a></li>`)}</ul>
- <div className="mt-12 flex flex-wrap gap-3"><button type="button" aria-haspopup="dialog" onClick=${ouvrir} className="btn !bg-encre text-neige text-lg !min-h-[60px] !px-9" ...${aimant}><${Icone} nom="mail"/>Envoyer un message</button></div>
+const Contact=({ouvrir})=>html`<section id="contact" className="relative overflow-hidden bg-encre text-neige border-t border-neige/10 px-6 md:px-[7vw] pt-24 md:pt-36 pb-40 md:pb-52"><${Arches}/><div className="absolute inset-0 bg-gradient-to-r from-encre via-encre/85 to-encre/20 lg:to-transparent"></div><div className="relative max-w-[1240px] mx-auto"><${Titre} c="monte">Travaillons ensemble<//>
+ <ul className="contacts mt-12 grid gap-5 text-[clamp(.7rem,3.7vw,1.7rem)] font-bold tracking-tight">${[['mail','mailto:'+MAIL,MAIL],['phone','tel:+23566266477','+235 66 26 64 77'],['phone','tel:+23599892627','+235 99 89 26 27']].map(([i,u,t])=>html`<li key=${t} className="flex items-center gap-3 sm:gap-4"><span className="w-12 h-12 rounded-full bg-corail text-encre grid place-items-center flex-none"><${Icone} nom=${i}/></span><a href=${u} className="lift min-w-0 [overflow-wrap:anywhere]">${t}</a></li>`)}</ul>
+ <div className="mt-12 flex flex-wrap gap-3"><button type="button" aria-haspopup="dialog" onClick=${ouvrir} className="btn bg-corail text-encre text-lg !min-h-[60px] !px-9" ...${aimant}><${Icone} nom="mail"/>Envoyer un message</button></div>
 </div></section>`;
 
 const Pied=()=>html`<footer className="relative -mt-20 bg-[#121214] text-neige rounded-t-[4rem] px-8 md:px-[7vw] py-14"><div className="max-w-[1240px] mx-auto flex flex-wrap items-center justify-between gap-6"><div><p className="font-bold text-lg">${NOM}</p><p className="text-neige/70 mt-1">N’Djamena, ${new Date().getFullYear()}</p></div><p className="font-mono text-sm flex items-center gap-3"><span className="live w-2.5 h-2.5 rounded-full bg-green-400"></span>En ligne</p></div></footer>`;
